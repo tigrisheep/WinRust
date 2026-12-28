@@ -105,8 +105,10 @@ pub(crate) fn center_rect(cell: RECT, w: i32, h: i32) -> RECT {
 }
 
 /// Vertical offset that centers visible text ink (cap height to baseline) instead of the font's full line box.
+/// Round half away from zero: truncation leaves CJK serif percentages 1 px low at 250% DPI.
 pub(crate) fn ink_text_dy(descent: i32, internal_leading: i32) -> i32 {
-    (descent - internal_leading) / 2
+    let d = descent - internal_leading;
+    if d >= 0 { (d + 1) / 2 } else { (d - 1) / 2 }
 }
 
 /// System status glyph and optional accent override for the current network link.
@@ -212,6 +214,8 @@ mod tests {
         assert_eq!(centered.left - cell.left, cell.right - centered.right);
         assert_eq!(centered.top - cell.top, cell.bottom - centered.bottom);
         assert_eq!(ink_text_dy(4, 2), 1);
+        // Noto Serif SC at 250%: descent 9, internal leading 14 -> shift up 3 px, not 2.
+        assert_eq!(ink_text_dy(9, 14), -3);
     }
 
     #[test]

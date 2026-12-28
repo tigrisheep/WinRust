@@ -258,12 +258,12 @@ pub(crate) unsafe fn paint_vert_clock(dc: HDC, cb: RECT, f_bold: HFONT, f_small:
 
     let (tm_s, tm_f) = fit_vert_line(dc, f_bold, &tm, None, avail_w);
     SelectObject(dc, tm_f);
-    text(dc, &tm_s, RECT { left: cb.left, top: cb.top, right: cb.right, bottom: if dt.is_empty() { end } else { mid + sc(1) } }, pal().text, DT_CENTER);
+    crate::tray_grid::ink_text(dc, &tm_s, RECT { left: cb.left, top: cb.top, right: cb.right, bottom: if dt.is_empty() { end } else { mid + sc(1) } }, pal().text, DT_CENTER);
 
     if !dt.is_empty() {
         let (dt_s, dt_f) = fit_vert_line(dc, f_small, &dt, None, avail_w);
         SelectObject(dc, dt_f);
-        text(dc, &dt_s, RECT { left: cb.left, top: mid - sc(1), right: cb.right, bottom: end }, dim, DT_CENTER);
+        crate::tray_grid::ink_text(dc, &dt_s, RECT { left: cb.left, top: mid - sc(1), right: cb.right, bottom: end }, dim, DT_CENTER);
     }
 
     if let Some(n) = week {
@@ -271,7 +271,7 @@ pub(crate) unsafe fn paint_vert_clock(dc: HDC, cb: RECT, f_bold: HFONT, f_small:
         let fallback = n.to_string();
         let (wk_s, wk_f) = fit_vert_line(dc, f_small, &label, Some(&fallback), avail_w);
         SelectObject(dc, wk_f);
-        text(dc, &wk_s, RECT { top: end, ..cb }, dim, DT_CENTER);
+        crate::tray_grid::ink_text(dc, &wk_s, RECT { top: end, ..cb }, dim, DT_CENTER);
     }
     SelectObject(dc, prev);
 }
